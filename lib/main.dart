@@ -98,7 +98,7 @@ class _HomeState extends State<Home> {
           id: 'e${DateTime.now().microsecondsSinceEpoch}',
           title: 'Sample site $n',
           username: 'demo$n@example.test',
-          password: 'Synthetic-$n-Pw!'));
+          password: items.length == 2 ? 'Password123!' : 'Synthetic-$n-Pw!'));
       return _refresh();
     }
     final t = TextEditingController(), u = TextEditingController(), p = TextEditingController();
@@ -133,6 +133,27 @@ class _HomeState extends State<Home> {
     }
   }
 
+  void _strengthDemo() {
+    const samples = ['password1', 'Tr0ub4dor&3', 'correct-Horse-battery-9-staple!'];
+    showModalBottomSheet<void>(
+        context: context,
+        builder: (c) => StatefulBuilder(builder: (c, set) {
+              return Column(mainAxisSize: MainAxisSize.min, children: [
+                const Padding(
+                    padding: EdgeInsets.all(12),
+                    child: Text('On-device strength advisor (synthetic samples)')),
+                for (final s in samples)
+                  ListTile(
+                    title: Text(s),
+                    subtitle: Text(() {
+                      final a = adviseStrength(s);
+                      return '${a.label} (~${a.bits.round()} bits). ${a.tips.join(' ')}';
+                    }()),
+                  ),
+              ]);
+            }));
+  }
+
   void _copy(Entry e) {
     Clipboard.setData(ClipboardData(text: e.password));
     _clipTimer?.cancel();
@@ -159,6 +180,22 @@ class _HomeState extends State<Home> {
     final unlocked = widget.repo.isUnlocked;
     return Scaffold(
       appBar: AppBar(title: const Text('Vaultline'), actions: [
+        if (unlocked && widget.webDemo) ...[
+          IconButton(tooltip: 'Strength advisor demo', icon: const Icon(Icons.speed), onPressed: _strengthDemo),
+          IconButton(
+              tooltip: 'Corrupt one entry (demo)',
+              icon: const Icon(Icons.bug_report_outlined),
+              onPressed: () async {
+                final first = items.whereType<Entry>().toList();
+                if (first.isEmpty) return;
+                await widget.repo.corruptForDemo(first.last.id);
+                await _refresh();
+              }),
+          IconButton(
+              tooltip: 'Simulate app going to background',
+              icon: const Icon(Icons.phone_android),
+              onPressed: () => lock.didChangeAppLifecycleState(AppLifecycleState.paused)),
+        ],
         if (unlocked) IconButton(key: const Key('lockBtn'), icon: const Icon(Icons.lock), onPressed: lock.lockNow),
       ]),
       body: Column(children: [
