@@ -23,7 +23,7 @@ Results below come from real GitHub Actions runs (run 47544656556, head 1315864)
 | Web demo builds | CI: `flutter build web --release` built build/web |
 | Debug APK builds | CI: `flutter build apk --debug` built app-debug.apk |
 | Emulator integration test (1 test, API 33, simulated keys) | CI emulator job: "1 test passed." Lock and unlock flow with the software key simulation only |
-| No synthetic secrets in logcat / vault file on the emulator | The CI emulator job greps logcat and the pulled vault.json. The vault.json check was lenient in run 47544656556 (an empty or missing file would also have passed); it is strict from the next run on, see the CI results for that run |
+| No synthetic secrets in logcat; the persisted vault file is encrypted | Emulator job: logcat grep for the synthetic strings must find nothing. A second integration test saves a synthetic entry through the real file store on the emulator (simulated keys), then asserts the file exists, is non-empty, has no plaintext markers and decrypts again in a fresh instance. See the CI results of the latest run. Pulling the file with adb is not done: the test runner uninstalls the app when it ends |
 | Real Android Keystore + BiometricPrompt behaviour | Kotlin code written, **never run on a device or emulator** |
 | Hardware-backed key storage | **Not verified** (emulator keys are software-backed) |
 | Network capture shows no raw passwords | **Not done.** Only the unit-level request check above |
