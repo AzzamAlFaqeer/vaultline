@@ -10,6 +10,9 @@ An offline, Android-first password manager built with Flutter. Portfolio project
 | ![Copy with clipboard clearing](docs/screenshots/web-copied.png) | ![Breach check result](docs/screenshots/web-breach.png) | ![Strength advisor](docs/screenshots/web-strength.png) |
 | ![Corrupted entry shown as unreadable](docs/screenshots/web-corrupt.png) | | |
 
+## Install the debug APK
+Download `vaultline-v0.1.0-debug-arm64.apk` from the [v0.1.0 release](https://github.com/AzzamAlFaqeer/vaultline/releases/tag/v0.1.0) and check it against `sha256.txt` from the same release. It is a debug-signed, arm64-only demo build, so Android will ask you to allow installs from your browser or file manager. It is built with the software key simulation, not the real Keystore and biometric path, and real secret entry is disabled. It has not been audited or run on a physical device by the author. Do not put real passwords in it.
+
 ## What it does
 - Stores entries in a local file. Each entry is encrypted with AES-256-GCM (random 12-byte nonce, record id as authenticated data).
 - The vault data key is wrapped by an Android Keystore AES key that is non-exportable and requires user authentication on every use. Unlock passes the cipher to `BiometricPrompt` as a `CryptoObject` (biometric or device PIN).
@@ -22,7 +25,7 @@ An offline, Android-first password manager built with Flutter. Portfolio project
 Storage is a single encrypted-record JSON file, not SQLite. The data key (not each record) is wrapped by the Keystore key, so one biometric prompt unlocks the session.
 
 ## Verified vs not verified
-Results below come from real GitHub Actions runs (run 47544656556, head 1315864), not from claims.
+Results below come from real GitHub Actions runs (run 47548694738, head 034a46e), not from claims.
 
 | Claim | Status |
 |---|---|
@@ -30,7 +33,7 @@ Results below come from real GitHub Actions runs (run 47544656556, head 1315864)
 | Unit tests (10): encrypt/decrypt round trip, no plaintext in the persisted vault file, failed unlock cannot decrypt, new instance starts locked and `lock()` clears the key, corrupted ciphertext fails cleanly, record moved to another id / wrong key / malformed blob rejected, breach check sends only a 5-char prefix with the padding header | CI: "10 tests passed." |
 | Web demo builds | CI: `flutter build web --release` built build/web |
 | Debug APK builds | CI: `flutter build apk --debug` built app-debug.apk |
-| Emulator integration test (1 test, API 33, simulated keys) | CI emulator job: "1 test passed." Lock and unlock flow with the software key simulation only |
+| Emulator integration tests (2 tests, API 33, simulated keys) | CI emulator job: "2 tests passed." Lock and unlock flow, and the persisted vault file check below. Software key simulation only |
 | No synthetic secrets in logcat; the persisted vault file is encrypted | Emulator job: logcat grep for the synthetic strings must find nothing. A second integration test saves a synthetic entry through the real file store on the emulator (simulated keys), then asserts the file exists, is non-empty, has no plaintext markers and decrypts again in a fresh instance. See the CI results of the latest run. Pulling the file with adb is not done: the test runner uninstalls the app when it ends |
 | Real Android Keystore + BiometricPrompt behaviour | Kotlin code written, **never run on a device or emulator** |
 | Hardware-backed key storage | **Not verified** (emulator keys are software-backed) |
