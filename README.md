@@ -14,17 +14,16 @@ An offline, Android-first password manager built with Flutter. Portfolio project
 Storage is a single encrypted-record JSON file, not SQLite. The data key (not each record) is wrapped by the Keystore key, so one biometric prompt unlocks the session.
 
 ## Verified vs not verified
+Results below come from real GitHub Actions runs (run 47544656556, head 1315864), not from claims.
+
 | Claim | Status |
 |---|---|
-| Encrypt/decrypt round trip | Unit test, run |
-| No plaintext in the persisted vault file | Unit test, run (title, username and password strings absent) |
-| Failed unlock cannot decrypt | Unit test against the simulated key backend, run |
-| New instance starts locked; `lock()` clears the key | Unit test, run |
-| Corrupted ciphertext fails cleanly (entry shown unreadable, others fine) | Unit test, run |
-| Record moved to another id, wrong key, malformed blob all rejected | Unit test, run |
-| Breach check sends only a 5-char prefix, padding header, ignores padding rows | Unit test with a mock HTTP client, run |
-| Lock on background and reopen on a real emulator | CI emulator job, **defined, not yet run** |
-| No secrets in logcat / vault file on emulator | CI emulator job, **defined, not yet run** |
+| `flutter analyze` is clean | CI: "No issues found!" |
+| Unit tests (10): encrypt/decrypt round trip, no plaintext in the persisted vault file, failed unlock cannot decrypt, new instance starts locked and `lock()` clears the key, corrupted ciphertext fails cleanly, record moved to another id / wrong key / malformed blob rejected, breach check sends only a 5-char prefix with the padding header | CI: "10 tests passed." |
+| Web demo builds | CI: `flutter build web --release` built build/web |
+| Debug APK builds | CI: `flutter build apk --debug` built app-debug.apk |
+| Emulator integration test (1 test, API 33, simulated keys) | CI emulator job: "1 test passed." Lock and unlock flow with the software key simulation only |
+| No synthetic secrets in logcat / vault file on the emulator | The CI emulator job greps logcat and the pulled vault.json. The vault.json check was lenient in run 47544656556 (an empty or missing file would also have passed); it is strict from the next run on, see the CI results for that run |
 | Real Android Keystore + BiometricPrompt behaviour | Kotlin code written, **never run on a device or emulator** |
 | Hardware-backed key storage | **Not verified** (emulator keys are software-backed) |
 | Network capture shows no raw passwords | **Not done.** Only the unit-level request check above |
