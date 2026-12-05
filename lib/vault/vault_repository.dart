@@ -89,6 +89,15 @@ class VaultRepository {
     await store.write(jsonEncode(_doc));
   }
 
+  /// Demo only: flips a byte in one stored record to show the corrupted state.
+  Future<void> corruptForDemo(String id) async {
+    final recs = _doc['records'] as Map<String, dynamic>;
+    final b = base64.decode(recs[id] as String);
+    b[b.length ~/ 2] ^= 0xff;
+    recs[id] = base64.encode(b);
+    await store.write(jsonEncode(_doc));
+  }
+
   Future<void> delete(String id) async {
     _key;
     (_doc['records'] as Map<String, dynamic>).remove(id);
