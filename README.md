@@ -2,6 +2,14 @@
 
 An offline, Android-first password manager built with Flutter. Portfolio project. Every credential in the demo is synthetic. It has not been independently audited. Do not trust it with real passwords.
 
+## Demo
+[Silent web demo video (mp4)](docs/vaultline-demo.mp4), 55 s, 0.4 MB. It is a screen recording of the **web demo build**, not a phone. The web build uses the software key simulation and an in-memory store, with synthetic sample entries only. Three toolbar buttons exist only in the web demo: a strength advisor with sample passwords, a button that corrupts one stored entry to show the "unreadable" state, and a button that simulates the app going to the background. The real Android Keystore and biometric prompt are not shown and not verified on a device.
+
+| | | |
+|---|---|---|
+| ![Copy with clipboard clearing](docs/screenshots/web-copied.png) | ![Breach check result](docs/screenshots/web-breach.png) | ![Strength advisor](docs/screenshots/web-strength.png) |
+| ![Corrupted entry shown as unreadable](docs/screenshots/web-corrupt.png) | | |
+
 ## What it does
 - Stores entries in a local file. Each entry is encrypted with AES-256-GCM (random 12-byte nonce, record id as authenticated data).
 - The vault data key is wrapped by an Android Keystore AES key that is non-exportable and requires user authentication on every use. Unlock passes the cipher to `BiometricPrompt` as a `CryptoObject` (biometric or device PIN).
@@ -35,7 +43,7 @@ Emulator tests use a software key simulation (`--dart-define=VAULTLINE_SIM=true`
 Protects against: a copied app data folder, plaintext in logs or backups, a stolen locked phone. Does not protect against: a rooted or compromised device, malware with accessibility access, screen capture while unlocked, or bugs in unaudited code.
 
 ## Web demo
-The web build uses the software key simulation and an in-memory store. Real secret entry is disabled; it only adds synthetic sample entries. `docs/demo-web.mp4` is a silent recording of it.
+The web build uses the software key simulation and an in-memory store. Real secret entry is disabled; it only adds synthetic sample entries. `docs/vaultline-demo.mp4` is a silent recording of it.
 
 ## Run
 ```
