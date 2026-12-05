@@ -49,8 +49,9 @@ jobs:
             sleep 2
             # The synthetic demo strings must never appear in logs.
             ! grep -E 'Synthetic-[0-9]+-Pw|S3cr3t-Test' logcat.txt
-            # The vault file (if any) must not contain plaintext markers.
-            adb shell run-as dev.azzam.vaultline cat files/vault.json > vault.json 2>/dev/null || true
+            # The vault file must exist, must not be empty, and must not contain plaintext markers.
+            adb shell run-as dev.azzam.vaultline cat files/vault.json > vault.json
+            test -s vault.json
             ! grep -E 'Synthetic-|S3cr3t' vault.json
       - uses: actions/upload-artifact@v4
         if: always()
