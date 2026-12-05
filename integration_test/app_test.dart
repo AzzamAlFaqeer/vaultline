@@ -29,7 +29,9 @@ void main() {
     final dir = await getApplicationSupportDirectory();
     final file = File('${dir.path}/vault-ci.json');
     if (await file.exists()) await file.delete();
-    final repo = VaultRepository(SimulatedKeyBackend(), FileBlobStore(file));
+    // One key backend for both instances: the simulated key lives in the backend object.
+    final backend = SimulatedKeyBackend();
+    final repo = VaultRepository(backend, FileBlobStore(file));
     await repo.unlock();
     await repo.put(Entry(
         id: 'ci-1',
@@ -48,7 +50,7 @@ void main() {
         reason: 'plaintext marker found in vault file');
 
     // A fresh instance reading the same file can decrypt it.
-    final again = VaultRepository(SimulatedKeyBackend(), FileBlobStore(file));
+    final again = VaultRepository(backend, FileBlobStore(file));
     await again.unlock();
     final items = await again.list();
     expect(items.length, 1);
